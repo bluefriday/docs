@@ -96,6 +96,10 @@ echo -e "nav:\n- docs\n- about\n- blog\n- community" > "$TEMP/content/docs/.nav.
 curl -f -L --show-error https://raw.githubusercontent.com/knative/serving/main/docs/serving-api.md -s > "$TEMP/content/docs/versioned/serving/reference/serving-api.md"
 curl -f -L --show-error https://raw.githubusercontent.com/knative/eventing/main/docs/eventing-api.md -s > "$TEMP/content/docs/versioned/eventing/reference/eventing-api.md"
 mv "$TEMP/content/docs/versioned" "$TEMP/content/docs/$CHECKOUT_DIR"
+# Localized copies mirror docs/versioned under docs/<locale>/versioned (mkdocs-static-i18n folder structure).
+for locale_dir in "$TEMP/content/docs/"*/versioned; do
+  [ -d "$locale_dir" ] && mv "$locale_dir" "$(dirname "$locale_dir")/$CHECKOUT_DIR"
+done
 ${SED_CMD} -i "s| versioned/| $CHECKOUT_DIR/|g" "$TEMP/content/config/redirects.yml"
 # doc_base stays tied to the source tree so GitHub edit links remain correct.
 echo -e "\nsamples_branch: main\nversion: $CHECKOUT_DIR\ndoc_base: /docs/versioned/" >> "$TEMP/content/docs/$CHECKOUT_DIR/.meta.yml"
